@@ -1,0 +1,8 @@
+# Secrets and local auth
+client_secrets.json
+credentials.json
+client_secret_*.json
+
+# Local data
+progress.json
+E-Campus Exams/
