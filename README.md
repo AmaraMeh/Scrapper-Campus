@@ -1,6 +1,6 @@
-# Univdocs Drive Downloader
+# Univdocs Drive Link Collector
 
-Full guide to download exams from Univdocs and optionally upload to Google Drive.
+Full guide to collect Google Drive links for exams from Univdocs (no file downloads).
 
 ## Requirements
 
@@ -11,21 +11,18 @@ Full guide to download exams from Univdocs and optionally upload to Google Drive
   - beautifulsoup4
   - lxml
   - tqdm
-  - gdown
-  - pydrive2
 
 Install:
 
 ```
-pip install requests beautifulsoup4 lxml tqdm gdown pydrive2
+pip install requests beautifulsoup4 lxml tqdm
 ```
 
 ## Files
 
 - univdocs_drive_downloader.py: main script
-- client_secrets.json: Google OAuth client secrets (optional, only for upload)
-- credentials.json: generated after first Google auth
-- progress.json: auto-created to resume downloads/uploads
+- progress.json: auto-created to resume link collection
+- drive_links.json: output file with a JSON array of objects
 
 ## Basic CLI usage
 
@@ -33,10 +30,8 @@ pip install requests beautifulsoup4 lxml tqdm gdown pydrive2
 python univdocs_drive_downloader.py
 ```
 
-You will see:
-
-- 1: Download only
-- 2: Download + Upload to Google Drive
+This writes links to drive_links.json.
+Each item includes: specialty, module, title, source, link.
 
 ## GUI usage
 
@@ -48,12 +43,11 @@ GUI features:
 
 - Specialty selection (pick one or more, or leave empty to run all)
 - Thread count control (1 to 16)
-- Delay control between downloads (0.0 to 3.0 seconds)
+- Delay control between requests (0.0 to 3.0 seconds)
 - Progress bars:
   - Specialty
   - Module
   - Exams
-  - Upload
 - Live speed counters:
   - Speed (overall)
   - Speed (module)
@@ -64,51 +58,17 @@ GUI features:
 
 Progress is stored in progress.json:
 
-- downloaded: files already downloaded
-- uploaded: files already uploaded
+- links: already saved links
 
-The script skips files already recorded and present locally. You can delete progress.json if you want a clean run.
-
-## Google Drive upload setup
-
-1) Put your OAuth file in the same folder and rename it to:
-
-```
-client_secrets.json
-```
-
-2) Run the script and choose option 2 (or GUI Download + Upload).
-
-3) A browser window opens to approve Google Drive access.
-
-The script will create and use:
-
-- credentials.json (saved token)
-- Root folder: E-Campus Exams
+The script skips links already recorded. You can delete progress.json if you want a clean run.
 
 ## Speed tuning tips
 
-- RDP itself does not speed up downloads, but a faster RDP network can.
+- RDP itself does not speed up scraping, but a faster RDP network can.
 - Try these values:
   - Threads: 8 to 12
   - Delay: 0.0 to 0.5 seconds
-- Too many threads can cause more Drive throttling or errors.
-
-## Common warnings
-
-### gdown: Cannot retrieve public link
-Some Drive files are not shared publicly. If you own the file, set it to:
-
-- Anyone with the link
-
-Otherwise the script cannot download it.
-
-### Connection timeouts
-The script retries several times with backoff. If you see many timeouts:
-
-- Lower threads
-- Increase delay
-- Try later or use a faster connection
+- Too many threads can cause more timeouts or errors.
 
 ## FAQ
 
@@ -118,13 +78,13 @@ A: RDP itself does not. The speed depends on the RDP server's network quality an
 
 Q: Can I stop and resume later?
 
-A: Yes. progress.json preserves downloaded and uploaded files.
+A: Yes. progress.json preserves collected links.
 
 Q: Can I reset everything?
 
-A: Delete progress.json and your local E-Campus Exams folder if you want a clean re-download.
+A: Delete progress.json and drive_links.json if you want a clean run.
 
 ## Notes
 
-- The script only downloads exam files (filters out TD/cours/exercices).
-- Some Google Drive links are blocked or rate-limited; retries are automatic.
+- The script only collects exam links (filters out TD/cours/exercices).
+- Some exam pages might not contain a Drive link; those are logged as warnings.
